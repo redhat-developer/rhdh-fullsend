@@ -27,7 +27,9 @@ The debug agent reuses the code agent's sandbox identity — same image, same po
 
 ```yaml
 # harness/debug.yaml — reuses code agent infra
-image: ghcr.io/redhat-developer/rhdh-fullsend-code:latest
+# Pin a version tag, not :latest, so a merge to rhdh-fullsend never changes
+# the image this repo runs. Copy the tag from the code harness.
+image: ghcr.io/redhat-developer/rhdh-fullsend-code:0.57.1
 policy: policies/code.yaml
 ```
 
