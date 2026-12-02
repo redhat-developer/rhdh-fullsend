@@ -28,7 +28,10 @@ wholesale. The safe shape, learned on v0.45 → v0.57.1:
    finish the scaffold PR, test with real `/fs-*` runs.
 4. **Repeat for the production repo**, then the next repo. Installs run
    one at a time.
-5. **Move `:latest` last**, when every repo is on the new version.
+5. **Pin every repo's harness `image:` lines to a version tag**, so a merge
+   to this repo cannot change an image a repo already runs. `:latest` only
+   matters while some repo still references it; merge the manifest PR once
+   none does.
 
 Plan for days, not hours: each repo needs a pre-PR merged, an install, a
 scaffold PR finished and tested, and a human to merge each one.
@@ -129,9 +132,10 @@ the git prerequisite above must pass first.
 
 ### 3. Manifest PR (in this repo)
 
-Open a branch in this repo. It merges to `main` **last** (step 7), because a
-push to `main` that touches `repos.yaml` or `images/code/**` rebuilds
-`:latest` for every repo.
+Open a branch in this repo. A push to `main` that touches `repos.yaml` or
+`images/code/**` rebuilds the image and moves `:latest` and `:dev`. Repos that
+pin a version tag are unaffected. Any repo still on `:latest` is hit by the
+merge, so find them first (step 7) and merge once none is left.
 
 - Set `github.fullsend_ref` to the target tag.
 - Apply manifest schema changes from step 1. Examples: v0.46 requires
@@ -214,7 +218,17 @@ current shim still runs the old version until the scaffold PR merges, so the
 pre-PR must also stay valid for the old version.
 
 - Remove keys the target dropped, if the old version tolerates their absence.
-  v0.57 example: `create_issues`.
+  v0.57 example: `create_issues`. A parser that accepts the key missing is
+  not proof that nothing reads it: the agents' post-scripts can read it at
+  run time. Before removing a key, grep the agents repo at the commit your
+  harnesses pin, for example
+  `git grep -n create_issues <agents checkout> -- scripts`. At the v0.45.0
+  agents tag, `post-triage.sh` and `post-retro.sh` read
+  `create_issues.allow_targets`. Without it they skip cross-repo issue
+  filing, for example into `fullsend-ai/fullsend`, and issues in the repo
+  itself still work. That gap lasts until the scaffold PR restores the list
+  under `tracker.<provider>.allowed_targets`, so merge the pre-PR and the
+  scaffold PR close together.
 - Do not add keys the old version cannot parse. v0.57 example: `tracker:` as a
   mapping breaks v0.45, which parses it as a string, so it goes in with the
   scaffold PR instead.
@@ -371,11 +385,23 @@ that branch keep running the old shim.
 
 ### 7. Finish the fleet
 
-When every repo is on the new version:
+Keep harness `image:` lines on the version tag (`:0.57.1`). Do not move them
+back to `:latest`: a tag is what stops a merge here from changing every repo
+at once, and each repo moves to a newer image by editing its own line.
+
+Before merging the manifest PR, find repos that still reference `:latest`.
+They pick up the new image on their next run, with whatever shim they run:
+
+```bash
+gh search code 'rhdh-fullsend-code:latest' --owner redhat-developer --owner rhdh-parasol \
+  --filename .yaml --json repository,path --jq '.[]|"\(.repository.nameWithOwner) \(.path)"'
+```
+
+Code search can miss private repos you cannot read, so also check their
+`.fullsend/**/harness/*.yaml` by hand. For each hit, pin the tag the repo runs
+today (the `:<sha>` tag that `:latest` points to) or upgrade the repo, then:
 - Merge the manifest PR to `main`. This rebuilds and moves `:latest` and
-  `:dev`.
-- Move harness `image:` lines back to `:latest`, or keep the version tag.
-  Decide once, for the whole fleet.
+  `:dev`; repos on a version tag do not notice.
 - `fullsend repos status -f repos.yaml` per repo. The shim always differs,
   because of the customizations.
 
