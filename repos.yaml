@@ -21,6 +21,28 @@ github:
   mint_url: https://mint.fullsend.sh
   fullsend_ref: v0.57.1
   repos:
+    - name: redhat-developer/rhdh
+      # Adopt existing /fs-code, /fs-cve-pr-review and /fs-risk-rating agents.
+      # The scaffold PR must preserve rhdh's narrow issue_comment triggers.
+      config:
+        roles: [coder, review]
+        agents:
+          - name: code
+            source: harness/code.yaml
+          - name: cve-reviewer
+            source: rhdh/harness/cve-review.yaml
+          - name: dependency-risk-rating
+            source: rhdh/harness/dependency-risk-rating.yaml
+        tracker:
+          github:
+            allowed_targets:
+              repos:
+                - redhat-developer/rhdh
+                - fullsend-ai/fullsend
+        allowed_remote_resources:
+          - https://raw.githubusercontent.com/fullsend-ai/fullsend/
+          - https://raw.githubusercontent.com/fullsend-ai/agents/
+          - https://github.com/redhat-developer/rhdh-skills/
     - name: redhat-developer/rhdh-agentic
     - name: redhat-developer/rhdh-cli
     - name: redhat-developer/rhdh-plugins
