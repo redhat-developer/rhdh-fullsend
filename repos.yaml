@@ -22,8 +22,8 @@ github:
   fullsend_ref: v0.57.1
   repos:
     - name: redhat-developer/rhdh
-      # Adopt existing /fs-code, /fs-cve-pr-review and /fs-risk-rating agents.
-      # The scaffold PR must preserve rhdh's narrow issue_comment triggers.
+      # Keep the existing comment-triggered agents and scheduled cve-bump.
+      # Preserve rhdh's narrow issue_comment triggers when regenerating its shim.
       config:
         roles: [coder, review]
         agents:
@@ -33,6 +33,8 @@ github:
             source: rhdh/harness/cve-review.yaml
           - name: dependency-risk-rating
             source: rhdh/harness/dependency-risk-rating.yaml
+          - name: cve-bump
+            source: rhdh/harness/cve-bump.yaml
         tracker:
           github:
             allowed_targets:
