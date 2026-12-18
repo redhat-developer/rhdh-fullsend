@@ -1,0 +1,14 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: rhdh-fullsend
+  title: RHDH Fullsend
+  description: Red Hat Developer Hub maintainer tooling.
+  annotations:
+    github.com/project-slug: redhat-developer/rhdh-fullsend
+    backstage.io/source-location: url:https://github.com/redhat-developer/rhdh-fullsend/
+spec:
+  type: tool
+  lifecycle: experimental
+  owner: group:default/rhdh-team
+  system: rhdh-engineering
