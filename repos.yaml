@@ -23,6 +23,19 @@ github:
   repos:
     - name: redhat-developer/rhdh-agentic
     - name: redhat-developer/rhdh-cli
+      # Adopted from the repo's hand-written .fullsend/config.yaml (ADR-0122).
+      # One custom harness; the review agent is not a built-in.
+      config:
+        agents:
+          - name: review
+            source: harness/review.yaml
+        roles: [triage, coder, review, fix, retro, prioritize]
+        tracker:
+          github:
+            allowed_targets:
+              repos:
+                - redhat-developer/rhdh-cli
+                - fullsend-ai/fullsend
     - name: redhat-developer/rhdh-plugins
     - name: redhat-developer/rhdh-plugin-export-overlays
       # Adopted from the repo's hand-written .fullsend/config.yaml (ADR-0122).
