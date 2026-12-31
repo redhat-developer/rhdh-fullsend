@@ -105,6 +105,10 @@ github:
     - name: rhdh-parasol/rhdh
     - name: rhdh-parasol/rhdh-agentic
     - name: rhdh-parasol/rhdh-operator
+      config:
+        agents:
+          - name: operator-upgrade-diagnose
+            source: rhdh/harness/operator-upgrade-diagnose.yaml
     - name: rhdh-parasol/rhdh-plugins
     - name: rhdh-parasol/rhdh-plugin-export-overlays
       # Adopted from the repo's hand-written .fullsend/config.yaml (ADR-0122).
